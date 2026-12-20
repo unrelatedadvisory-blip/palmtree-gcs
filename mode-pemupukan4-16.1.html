@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mode Pemupukan | PALM TREE GCS SIMULATOR</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    
+    <style>
+        
+        ::-webkit-scrollbar{
+            width: 5px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track{
+            background: none;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb{
+            background-color: #222838;
+            border-radius: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover{
+            background-color: #3F475E;
+        }
+
+        :root {
+            --bg-main: #070a13;
+            --bg-sidebar: #0f172a;
+            --bg-card: #0f172a;
+            --bg-input: #070a13;
+            --border-color: #1e2638;
+            --text-primary: #ffffff;
+            --text-muted: #64748b;
+            --cyan-accent: #00b4d8;
+            --green-accent: #10b981;
+            --orange-accent: #f59e0b;
+            --red-accent: #ef4444;
+        }
+
+        body {
+            font-family: Inter, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar img {
+            margin: 0;
+            width: 190px;
+            height: auto;
+        }
+
+        .system-mode-tag {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .input-box, select.input-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+            font-weight: bold;
+        }
+
+        .time-factor-box {
+            background: rgba(0, 180, 216, 0.08);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .range-container {
+            border: 1px solid var(--border-color);
+            background-color: rgba(7, 10, 19, 0.5);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-card);
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            border-left: 3px solid transparent;
+        }
+
+        .range-selectors {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .range-selectors select {
+            background: var(--bg-input);
+            color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            padding: 3px 6px;
+        }
+
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px;
+        }
+
+        .btn-ctrl {
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+            text-align: center;
+        }
+        
+        .btn-ctrl:disabled {
+            background-color: #1e2638 !important;
+            color: #475569;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .btn-ctrl a {
+            color: #ffffff;
+            text-decoration: none;
+            display: block;
+        }
+        
+        #btnStart { background-color: var(--green-accent); }
+        #btnPause { background-color: var(--orange-accent); }
+        #btnRtl { background-color: var(--red-accent); }
+        #btnReset { background-color: #475569; }
+        #btnBack { background-color: #808080;}
+
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-main);
+            box-sizing: border-box;
+            min-width: 0;
+            overflow-y: auto;
+        }
+
+        .map-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            box-sizing: border-box;
+            overflow: auto;
+            width: 100%;
+        }
+
+        canvas {
+            background-color: #D6D8CD;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.7);
+            max-width: 100%;
+            height: auto;
+            display: block;
+            cursor: pointer;
+        }
+
+        .matrix-panel {
+            height: auto;
+            min-height: 230px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-sidebar);
+            padding: 15px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .matrix-header {
+            font-size: 0.72rem;
+            color: var(--cyan-accent);
+            font-weight: bold;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .matrix-grid {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .agent-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            width: 220px; 
+            flex-shrink: 0; 
+            padding: 12px;
+            box-sizing: border-box;
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 6px;
+        }
+
+        .agent-name {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .agent-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .range-badge {
+            background-color: #005f73;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .battery-container {
+            margin-top: 2px;
+        }
+
+        .bar-bg {
+            background-color: var(--bg-input);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background-color: var(--green-accent);
+            width: 100%;
+            transition: width 0.3s;
+        }
+
+        .card-status {
+            background-color: rgba(16, 185, 129, 0.08);
+            color: var(--green-accent);
+            text-align: center;
+            padding: 4px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.68rem;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-duration {
+            font-size: 0.68rem;
+            color: var(--cyan-accent);
+            text-align: center;
+            font-weight: bold;
+            background: rgba(0, 180, 216, 0.08);
+            padding: 3px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .error-banner {
+            color: var(--red-accent);
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 8px;
+            border-radius: 4px;
+            display: none;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        @media (max-width: 992px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                max-height: none;
+            }
+
+            .workspace {
+                width: 100%;
+                height: auto;
+            }
+
+            .map-area {
+                padding: 8px 4px;
+            }
+
+            canvas {
+                width: 100%;
+                height: auto;
+                max-width: 100%;
+            }
+
+            .matrix-panel {
+                height: auto;
+                padding: 12px 15px;
+            }
+
+            .matrix-grid {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+
+            .agent-card {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <a href="index.html">
+                <img src="images/logo-w-text.png" alt="GCS SWARM ROBOTIC"/>
+            </a>
+        </div>
+        <div class="system-mode-tag">MODE PEMUPUKAN</div>
+
+        <div class="time-factor-box">
+            <div class="section-label" style="color: var(--cyan-accent);">⚡ Kecepatan Simulasi (Time Scale):</div>
+            <select id="timeFactorSelect" class="input-box" onchange="updateTimeFactor()">
+                <option value="1">1x (Waktu Nyata Real-Time)</option>
+                <option value="10">10x Lebih Cepat</option>
+                <option value="30">30x Lebih Cepat</option>
+                <option value="60" selected>60x (1 Detik = 1 Menit)</option>
+                <option value="120">120x Super Fast Mode</option>
+            </select>
+        </div>
+
+        <div>
+            <div class="section-label">Jumlah Armada Robot:</div>
+            <input type="number" id="robotCount" class="input-box" value="1" min="1" max="10">
+        </div>
+
+        <div id="errorMsg" class="error-banner">
+            ⚠️ jumlah robot melebihi batas maksimum
+        </div>
+
+        <div id="gridAssignmentArea">
+            <div class="section-label">Rentang Kerja Petak Robot (Grid 3x2):</div>
+            <div id="assignmentInputs" class="range-container"></div>
+        </div>
+
+        <div class="control-buttons">
+            <div class="section-label">Mission Control</div>
+            <button class="btn-ctrl" id="btnStart" onclick="startSim()">START MISSION</button>
+            <button class="btn-ctrl" id="btnPause" onclick="togglePauseSim()" disabled>PAUSE SWARM</button>
+            <button class="btn-ctrl" id="btnRtl" onclick="rthSim()" disabled>FORCE RTL ALL</button>
+            <button class="btn-ctrl" id="btnReset" onclick="endSim()" disabled>RESET SIMULATOR</button>
+            <button class="btn-ctrl" id="btnBack"><a href="mode.html">KEMBALI</a></button>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="map-area">
+            <canvas id="fieldCanvas" width="1560" height="680"></canvas>
+        </div>
+
+        <div class="matrix-panel">
+            <div class="matrix-header"><span style="color:var(--cyan-accent); font-size:10px;">●</span> Real-Time Robot Performance Monitoring Matrix</div>
+            <div class="matrix-grid" id="matrixGrid"></div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let animationId;
+    let currentState = 'IDLE';              
+    let lastTimeStamp = 0; 
+
+    let TIME_FACTOR = 60;
+
+    function updateTimeFactor() {
+        const select = document.getElementById('timeFactorSelect');
+        TIME_FACTOR = parseFloat(select.value) || 1;
+    }
+
+    const METERS_PER_PIXEL = 0.3652; 
+
+    const SPEED_MOWING_PX = 0.35 / METERS_PER_PIXEL; 
+    const SPEED_TRANSIT_PX = 0.50 / METERS_PER_PIXEL; 
+
+    const BATT_DRAIN_MOWING = 100 / (8 * 3600); 
+    const BATT_DRAIN_TRANSIT = 100 / (16 * 3600); 
+
+    const SCALE_METER_TO_PX = 5.8; 
+    const TREE_SPACING_M = 9.0;    
+    const HORIZONTAL_SPACING = TREE_SPACING_M * SCALE_METER_TO_PX; 
+    const VERTICAL_SPACING = TREE_SPACING_M * Math.sin(Math.PI / 3) * SCALE_METER_TO_PX; 
+    const ROW_SHIFT = (TREE_SPACING_M / 2) * SCALE_METER_TO_PX; 
+
+    const gridStartX = 60; 
+    
+    const pWidth = (canvas.width - gridStartX) / 2;   
+    const pHeight = canvas.height / 3; 
+
+    const M_CORRIDOR_LEFT = 45;
+    const M_CORRIDOR_CENTER = gridStartX + pWidth;
+    const M_CORRIDOR_RIGHT = canvas.width - 15;
+
+    const plotMapping = {
+        1: { r: 0, c: 0 }, 2: { r: 0, c: 1 }, 
+        3: { r: 1, c: 1 }, 4: { r: 1, c: 0 }, 
+        5: { r: 2, c: 0 }, 6: { r: 2, c: 1 }  
+    };
+
+    const robotProfiles = [
+        { id: "AGEN 01", color: '#ff0000' }, { id: "AGEN 02", color: '#38bdf8' },
+        { id: "AGEN 03", color: '#ff6924' }, { id: "AGEN 04", color: '#f553ca' },
+        { id: "AGEN 05", color: '#a855f7' }, { id: "AGEN 06", color: '#1C1Cff' }
+    ];
+
+    let activeRobots = []; 
+    let branchObstacles = [];
+    let waterPuddles = [];
+
+    const robotCountInput = document.getElementById('robotCount');
+    const errorMsg = document.getElementById('errorMsg');
+    const assignmentInputs = document.getElementById('assignmentInputs');
+    const matrixGrid = document.getElementById('matrixGrid');
+
+    let globalTreeYPositions = [];
+    let globalLaneYPositions = []; 
+    let allTreePositions = [];
+
+    const palmImg = new Image();
+    let palmCanvas = null; 
+    let imgLoaded = false;
+
+    palmImg.src = '—Pngtree—palm tree top view for_9021337.jpg'; 
+
+    palmImg.onload = () => {
+        try {
+            palmCanvas = document.createElement('canvas');
+            palmCanvas.width = palmImg.width;
+            palmCanvas.height = palmImg.height;
+            const pCtx = palmCanvas.getContext('2d');
+            pCtx.drawImage(palmImg, 0, 0);
+            
+            const imgData = pCtx.getImageData(0, 0, palmCanvas.width, palmCanvas.height);
+            const data = imgData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i] < 25 && data[i+1] < 25 && data[i+2] < 25) {
+                    data[i+3] = 0; 
+                }
+            }
+            pCtx.putImageData(imgData, 0, 0);
+            imgLoaded = true;
+        } catch (e) {
+            imgLoaded = false; 
+        }
+    };
+
+    function calculateTreeYPositions() {
+        globalTreeYPositions = [];
+        allTreePositions = [];
+        let yStart = 45; 
+        let rowIndex = 0;
+        while (yStart < canvas.height - 25) {
+            globalTreeYPositions.push(yStart);
+            let shiftX = (rowIndex % 2 === 1) ? ROW_SHIFT : 0;
+
+            let xLeftStart = gridStartX + 20;
+            let xLeftEnd = M_CORRIDOR_CENTER - 20;
+            for (let x = xLeftStart - HORIZONTAL_SPACING; x < xLeftEnd + HORIZONTAL_SPACING; x += HORIZONTAL_SPACING) {
+                let finalX = x + shiftX;
+                if (finalX >= xLeftStart && finalX <= xLeftEnd) {
+                    allTreePositions.push({ x: finalX, y: yStart, radius: 13 });
+                }
+            }
+
+            let xRightStart = M_CORRIDOR_CENTER + 20;
+            let xRightEnd = canvas.width - 20;
+            for (let x = xRightStart - HORIZONTAL_SPACING; x < xRightEnd + HORIZONTAL_SPACING; x += HORIZONTAL_SPACING) {
+                let finalX = x + shiftX;
+                if (finalX >= xRightStart && finalX <= xRightEnd) {
+                    allTreePositions.push({ x: finalX, y: yStart, radius: 13 });
+                }
+            }
+
+            yStart += VERTICAL_SPACING;
+            rowIndex++;
+        }
+
+        globalLaneYPositions = [];
+        if(globalTreeYPositions.length > 0) {
+            globalLaneYPositions.push(globalTreeYPositions[0] - (VERTICAL_SPACING / 2));
+        }
+        for (let i = 0; i < globalTreeYPositions.length - 1; i++) {
+            globalLaneYPositions.push(globalTreeYPositions[i] + (VERTICAL_SPACING / 2));
+        }
+        if(globalTreeYPositions.length > 0) {
+            globalLaneYPositions.push(globalTreeYPositions[globalTreeYPositions.length - 1] + (VERTICAL_SPACING / 2));
+        }
+        globalLaneYPositions = globalLaneYPositions.filter(y => y > 25 && y < canvas.height - 20);
+    }
+    calculateTreeYPositions();
+
+    function isSafeFromTrees(x, y, safeRadius = 24) {
+        return !allTreePositions.some(t => Math.hypot(x - t.x, y - t.y) < safeRadius);
+    }
+
+    // Inisialisasi rintangan ranting pohon & genangan air di jalur pemupukan secara otomatis
+    function generateFieldObstacles() {
+        branchObstacles = [];
+        waterPuddles = [];
+        if (globalLaneYPositions.length === 0) return;
+
+        let candidateLanes = globalLaneYPositions.filter((_, idx) => idx % 2 === 1);
+        if (candidateLanes.length === 0) candidateLanes = [...globalLaneYPositions];
+
+        let candidateXs = [260, 540, 980, 1280];
+
+        // Rintangan ranting pohon: dibaca berulang kali saat misi maupun kepulangan
+        for (let i = 0; i < 4; i++) {
+            let rY = candidateLanes[i % candidateLanes.length];
+            let rX = candidateXs[i % candidateXs.length] + (Math.random() * 24 - 12);
+            if (!isSafeFromTrees(rX, rY, 26)) rX += 26;
+            branchObstacles.push({
+                id: `branch_${i}`,
+                x: rX,
+                y: rY,
+                radius: 14,
+                hitRadius: 24,
+                angle: (Math.random() - 0.5) * 0.6,
+                cleared: false
+            });
+        }
+
+        // Rintangan genangan air: robot memperlambat lajunya
+        let puddleXs = [410, 860, 1180];
+        for (let j = 0; j < 3; j++) {
+            let wY = candidateLanes[(j + 1) % candidateLanes.length];
+            let wX = puddleXs[j % puddleXs.length] + (Math.random() * 24 - 12);
+            if (!isSafeFromTrees(wX, wY, 26)) wX -= 24;
+            waterPuddles.push({
+                id: `puddle_${j}`,
+                x: wX,
+                y: wY,
+                radiusX: 20,
+                radiusY: 12,
+                slowRadius: 34
+            });
+        }
+    }
+
+    function getWaterPuddleSlowFactor(x, y) {
+        for (let w of waterPuddles) {
+            if (Math.hypot(x - w.x, y - w.y) <= (w.slowRadius || 34)) {
+                return 0.38;
+            }
+        }
+        return 1.0;
+    }
+
+    function updateRobotConfigUI() {
+        const count = parseInt(robotCountInput.value) || 0;
+        if (count > 6) {
+            errorMsg.style.display = 'block';
+            document.getElementById('btnStart').disabled = true;
+            assignmentInputs.innerHTML = '';
+            return;
+        } else {
+            errorMsg.style.display = 'none';
+            if (currentState === 'IDLE' || currentState === 'ENDED') {
+                document.getElementById('btnStart').disabled = false;
+            }
+        }
+
+        let savedChoices = [];
+        for (let i = 1; i <= 6; i++) {
+            let startEl = document.getElementById(`startP${i}`);
+            let endEl = document.getElementById(`endP${i}`);
+            savedChoices.push({
+                start: startEl ? startEl.value : `${i}`,
+                end: endEl ? endEl.value : `${i}`
+            });
+        }
+
+        let htmlContent = '';
+        for (let i = 0; i < count; i++) {
+            let optionsHTML = '';
+            for (let p = 1; p <= 6; p++) {
+                optionsHTML += `<option value="${p}">P-0${p}</option>`;
+            }
+
+            htmlContent += `
+                <div class="range-row" style="border-left-color: ${robotProfiles[i].color}">
+                    <div class="agent-name" style="color: #fff">
+                        <span class="agent-dot" style="background-color: ${robotProfiles[i].color}"></span>
+                        ROBOT ${robotProfiles[i].id}
+                    </div>
+                    <div class="range-selectors">
+                        <label style="color:var(--text-muted); font-size:11px;">Dari:</label>
+                        <select id="startP${i+1}">${optionsHTML}</select>
+                        <label style="color:var(--text-muted); font-size:11px;">S/D:</label>
+                        <select id="endP${i+1}">${optionsHTML}</select>
+                    </div>
+                </div>
+            `;
+        }
+        
+        assignmentInputs.innerHTML = htmlContent;
+
+        for (let i = 0; i < count; i++) {
+            let choice = savedChoices[i] || { start: `${i+1}`, end: `${i+1}` };
+            let startEl = document.getElementById(`startP${i+1}`);
+            let endEl = document.getElementById(`endP${i+1}`);
+            if (startEl) startEl.value = choice.start;
+            if (endEl) endEl.value = choice.end;
+        }
+        
+        buildTelemetryCards();
+    }
+    
+    robotCountInput.addEventListener('input', () => {
+        updateRobotConfigUI();
+    });
+
+    function generateGridPaths() {
+        activeRobots.forEach((robot, index) => {
+            robot.waypoints = [];
+
+            const startEl = document.getElementById(`startP${index+1}`);
+            const endEl = document.getElementById(`endP${index+1}`);
+            
+            let startPlot = startEl ? parseInt(startEl.value) : (index + 1);
+            let endPlot = endEl ? parseInt(endEl.value) : (index + 1);
+            if (isNaN(startPlot)) startPlot = index + 1;
+            if (isNaN(endPlot)) endPlot = index + 1;
+
+            if (startPlot > endPlot) { 
+                let temp = startPlot; 
+                startPlot = endPlot; 
+                endPlot = temp; 
+            }
+
+            // --- PERHITUNGAN BATAS AREA KERJA ---
+            let startCol = plotMapping[startPlot].c; 
+            let endCol = plotMapping[endPlot].c;
+
+            let hasLeftCol = (startCol === 0 || endCol === 0);
+            robot.minWorkX = hasLeftCol ? gridStartX : M_CORRIDOR_CENTER;
+
+            let hasRightCol = (startCol === 1 || endCol === 1);
+            robot.maxWorkX = hasRightCol ? M_CORRIDOR_RIGHT : M_CORRIDOR_CENTER;
+
+            robot.pathHistory = [];
+
+            robot.assignedRangeStr = startPlot === endPlot ? `P: ${startPlot}-${startPlot}` : `P: ${startPlot}-${endPlot}`;
+
+            let plotsToVisit = [];
+            for (let p = startPlot; p <= endPlot; p++) { 
+                plotsToVisit.push(p); 
+            }
+
+            let cx = 24;
+            let cy = robot.hy;
+
+            robot.waypoints.push({ x: M_CORRIDOR_LEFT, y: cy });
+            cx = M_CORRIDOR_LEFT;
+
+            plotsToVisit.forEach((p) => {
+                let r = plotMapping[p].r;
+                let c = plotMapping[p].c;
+                let minYBound = r * pHeight;
+                let maxYBound = (r + 1) * pHeight;
+                
+                let lines = globalLaneYPositions.filter(y => y >= minYBound && y <= maxYBound);
+                if (lines.length === 0) return;
+
+                let pLeft = (c === 0) ? M_CORRIDOR_LEFT : M_CORRIDOR_CENTER;
+                let pRight = (c === 0) ? M_CORRIDOR_CENTER : M_CORRIDOR_RIGHT;
+
+                let firstLineY = lines[0];
+                if (cy !== firstLineY) {
+                    robot.waypoints.push({ x: cx, y: firstLineY });
+                    cy = firstLineY;
+                }
+
+                if (cx !== pLeft && cx !== pRight) {
+                    let targetX = (Math.abs(cx - pLeft) < Math.abs(cx - pRight)) ? pLeft : pRight;
+                    robot.waypoints.push({ x: targetX, y: cy });
+                    cx = targetX;
+                }
+
+                lines.forEach((lineY) => {
+                    if (cy !== lineY) {
+                        robot.waypoints.push({ x: cx, y: lineY });
+                        cy = lineY;
+                    }
+                    let nextX = (cx === pLeft) ? pRight : pLeft;
+                    robot.waypoints.push({ x: nextX, y: cy });
+                    cx = nextX;
+                });
+            });
+
+            if (robot.waypoints.length > 0) {
+                let lastWp = robot.waypoints[robot.waypoints.length - 1];
+                if (lastWp.x !== M_CORRIDOR_LEFT) {
+                    robot.waypoints.push({ x: M_CORRIDOR_LEFT, y: lastWp.y, isReturning: true });
+                }
+                let finalWp = robot.waypoints[robot.waypoints.length - 1];
+                if (finalWp.y !== robot.hy) {
+                    robot.waypoints.push({ x: M_CORRIDOR_LEFT, y: robot.hy, isReturning: true });
+                }
+                robot.waypoints.push({ x: 24, y: robot.hy, isReturning: true });
+            }
+
+            robot.wpIndex = 0;
+
+            let totalPathPixels = 0;
+            for (let i = 0; i < robot.waypoints.length - 1; i++) {
+                totalPathPixels += Math.hypot(robot.waypoints[i+1].x - robot.waypoints[i].x, robot.waypoints[i+1].y - robot.waypoints[i].y);
+            }
+            robot.totalDistanceMeters = totalPathPixels * METERS_PER_PIXEL;
+            robot.traveledDistanceMeters = 0;
+            robot.estimatedDurationSec = totalPathPixels / SPEED_MOWING_PX; 
+        });
+    }
+
+    function formatTime(seconds) {
+        let mins = Math.floor(seconds / 60);
+        let secs = Math.floor(seconds % 60);
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function getHumanStatus(state, robot) {
+        if (!robot) return 'STANDBY / INACTIVE';
+        if (robot.navMode === 'STOP_BRANCH') return 'STOP - BRANCH DETECTED';
+        if (robot.navMode === 'REVERSE_TO_LANE') return 'REVERSING - BACK TO LANE';
+        if (robot.navMode === 'NEXT_TREE_ROUTE') return 'REROUTING - SAFE PATH';
+        if (robot.isSlowWater) return 'SLOW - WATER PUDDLE';
+        if (robot.isLowBatteryRTL) return 'LOW BATT - DOCKING';
+        if (state === 'PAUSED') return 'PAUSED';
+        if (state === 'IDLE') return 'STANDBY / INACTIVE';
+        if (robot.wpIndex >= robot.waypoints.length && robot.waypoints.length > 0) return 'FINISHED';
+        if (state === 'ENDED') return 'MISSION COMPLETED';
+        if (robot.isWaiting) return 'QUEUE / WAITING';
+        if (robot.isQueuing) return 'QUEUING / FOLLOWING';
+        if (state === 'RTH') return 'RETURNING TO STAGING';
+        if (state === 'RUNNING') return 'EXECUTING MISSION';
+        return state; 
+    }
+
+    function buildTelemetryCards() {
+        matrixGrid.innerHTML = '';
+        
+        for (let i = 0; i < 6; i++) {
+            let robot = activeRobots[i];
+            let color = robotProfiles[i].color;
+            let range = "N/A";
+            let coordText = `STAGING: Slot ${i+1}`;
+            let batteryVal = 100;
+            let statusText = getHumanStatus(currentState, robot);
+            let durationText = "EST / DURATION: 00:00 / 00:00";
+            let distanceText = robot
+                ? `DISTANCE: ${robot.traveledDistanceMeters.toFixed(1)}m / ${robot.totalDistanceMeters.toFixed(1)}m`
+                : `DISTANCE: 0.0m / 0.0m`;
+
+            if (robot) {
+                range = robot.assignedRangeStr;
+                coordText = `COORD: ${Math.round(robot.x * METERS_PER_PIXEL)}m X, ${Math.round(robot.y * METERS_PER_PIXEL)}m Y`;
+                batteryVal = robot.battery;
+                durationText = `EST / DUR: ${formatTime(robot.estimatedDurationSec)} / ${formatTime(robot.durationSeconds)}`;
+            } else {
+                color = "#475569"; 
+                statusText = "STANDBY / INACTIVE";
+            }
+
+            let cardStyle = robot ? `border-top: 2px solid ${color};` : `border-top: 2px solid ${color}; opacity: 0.6;`;
+
+            matrixGrid.innerHTML += `
+                <div class="agent-card" id="card-${i}" style="${cardStyle}">
+                    <div class="card-top">
+                        <div class="agent-name" style="color: ${color}">
+                            <span class="agent-dot" style="background-color: ${color}"></span>
+                            ${robotProfiles[i].id}
+                        </div>
+                        <span class="range-badge" id="badge-${i}">${range}</span>
+                    </div>
+                    <div id="coord-${i}" style="font-weight: bold; margin-top:2px;">${coordText}</div>
+                    <div id="dist-${i}" style="color: #94a3b8;">${distanceText}</div>
+                    <div class="battery-container">
+                        <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text-muted);">
+                            <span>BATTERY</span> <span id="batt-txt-${i}">${batteryVal.toFixed(1)}%</span>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="batt-bar-${i}" style="width: ${batteryVal}%;"></div></div>
+                    </div>
+                    <div class="card-status" id="status-${i}" style="color: ${robot ? "var(--green-accent)" : "var(--text-muted)"}; background-color: ${robot ? "rgba(16, 185, 129, 0.08)" : "transparent"}">${statusText}</div>
+                    <div class="card-duration" id="duration-${i}">${durationText}</div>
+                </div>
+            `;
+        }
+    }
+
+    function liveUpdateTelemetryDOM() {
+        for (let i = 0; i < 6; i++) {
+            let robot = activeRobots[i];
+            if (!robot) continue; 
+
+            const coordEl = document.getElementById('coord-' + i);
+            const distEl = document.getElementById('dist-' + i);
+            const battTxtEl = document.getElementById('batt-txt-' + i);
+            const battBarEl = document.getElementById('batt-bar-' + i);
+            const statusEl = document.getElementById('status-' + i);
+            const durationEl = document.getElementById('duration-' + i);
+
+            if (coordEl) coordEl.innerText = `COORD: ${Math.round(robot.x * METERS_PER_PIXEL)}m X, ${Math.round(robot.y * METERS_PER_PIXEL)}m Y`;
+            if (distEl) distEl.innerText = `DISTANCE: ${robot.traveledDistanceMeters.toFixed(1)}m / ${robot.totalDistanceMeters.toFixed(1)}m`;
+            if (battTxtEl) battTxtEl.innerText = `${robot.battery.toFixed(1)}%`;
+            if (battBarEl) {
+                battBarEl.style.width = `${Math.max(0, robot.battery)}%`;
+                if (robot.battery <= 20) {
+                    battBarEl.style.backgroundColor = 'var(--red-accent)';
+                } else if (robot.battery <= 50) {
+                    battBarEl.style.backgroundColor = 'var(--orange-accent)';
+                } else {
+                    battBarEl.style.backgroundColor = 'var(--green-accent)';
+                }
+            }
+            if (durationEl) durationEl.innerText = `EST / DUR: ${formatTime(robot.estimatedDurationSec)} / ${formatTime(robot.durationSeconds)}`;
+            
+            if (statusEl) {
+                statusEl.innerText = getHumanStatus(currentState, robot);
+                if (robot.navMode === 'STOP_BRANCH') {
+                    statusEl.style.color = 'var(--red-accent)';
+                    statusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.16)';
+                } else if (robot.navMode === 'REVERSE_TO_LANE' || robot.navMode === 'NEXT_TREE_ROUTE') {
+                    statusEl.style.color = 'var(--cyan-accent)';
+                    statusEl.style.backgroundColor = 'rgba(0, 180, 216, 0.16)';
+                } else if (robot.isSlowWater) {
+                    statusEl.style.color = 'var(--orange-accent)';
+                    statusEl.style.backgroundColor = 'rgba(245, 158, 11, 0.16)';
+                } else if (robot.isLowBatteryRTL) {
+                    statusEl.style.color = 'var(--red-accent)';
+                    statusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                } else if (robot.isWaiting) {
+                    statusEl.style.color = 'var(--red-accent)';
+                    statusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.08)';
+                } else if (robot.isQueuing) {
+                    statusEl.style.color = 'var(--orange-accent)';
+                    statusEl.style.backgroundColor = 'rgba(245, 158, 11, 0.08)';
+                } else {
+                    statusEl.style.color = 'var(--green-accent)';
+                    statusEl.style.backgroundColor = 'rgba(16, 185, 129, 0.08)';
+                }
+            }
+        }
+    }
+
+    function updateControlButtonsUI() {
+        const btnPause = document.getElementById('btnPause');
+        
+        document.getElementById('btnStart').disabled = (currentState === 'RUNNING' || currentState === 'PAUSED' || currentState === 'RTH');
+        btnPause.disabled = (currentState === 'IDLE' || currentState === 'ENDED');
+        document.getElementById('btnRtl').disabled = (currentState !== 'RUNNING');
+        document.getElementById('btnReset').disabled = (currentState === 'IDLE');
+
+        if (currentState === 'PAUSED') {
+            btnPause.textContent = 'RESUME SWARM';
+        } else {
+            btnPause.textContent = 'PAUSE SWARM';
+        }
+    }
+
+    function startSim() {
+        const count = parseInt(robotCountInput.value) || 0;
+        if (currentState === 'IDLE' || currentState === 'ENDED') {
+            currentState = 'RUNNING'; 
+            activeRobots = [];
+            generateFieldObstacles();
+            lastTimeStamp = performance.now();
+            
+            for (let i = 0; i < count; i++) {
+                activeRobots.push({
+                    id: robotProfiles[i].id, 
+                    x: 24, y: 45 + (i * 75), 
+                    hx: 24, hy: 45 + (i * 75),
+                    color: robotProfiles[i].color, 
+                    speed: SPEED_MOWING_PX,
+                    battery: 100.0, 
+                    waypoints: [], 
+                    wpIndex: 0, 
+                    currentAngle: 0,
+                    isWaiting: false, 
+                    isQueuing: false, 
+                    isSlowWater: false,
+                    isReturningToStaging: false,
+                    navMode: 'NORMAL', // 'NORMAL' | 'STOP_BRANCH' | 'REVERSE_TO_LANE' | 'NEXT_TREE_ROUTE'
+                    stopTimer: 0,
+                    activeBranch: null,
+                    reversePoint: null,
+                    nextTreeRoutePoints: [],
+                    nextTreeIdx: 0,
+                    resumeWpIndex: -1,
+                    isLowBatteryRTL: false,
+                    durationSeconds: 0,
+                    estimatedDurationSec: 0,
+                    totalDistanceMeters: 0,
+                    traveledDistanceMeters: 0,
+                    pathHistory: [], 
+                    minWorkX: gridStartX,
+                    maxWorkX: M_CORRIDOR_RIGHT
+                });
+            }
+            
+            generateGridPaths();      
+            buildTelemetryCards();    
+            updateControlButtonsUI(); 
+        }
+    }
+
+    function togglePauseSim() {
+        currentState = (currentState === 'RUNNING') ? 'PAUSED' : 'RUNNING';
+        if (currentState === 'RUNNING') {
+            lastTimeStamp = performance.now(); 
+        }
+        updateControlButtonsUI();
+    }
+
+    function rthSim() {
+        if(currentState !== 'RUNNING') return;
+        currentState = 'RTH';
+        activeRobots.forEach(robot => {
+            triggerRobotRTL(robot);
+        });
+        updateControlButtonsUI();
+    }
+
+    function triggerRobotRTL(robot) {
+        if(robot.waypoints.length > 0) {
+            let nearestLaneY = findNearestInitialLaneY(robot.y);
+
+            robot.waypoints = [ 
+                {x: robot.x, y: robot.y, isReturning: true}, 
+                {x: robot.x, y: nearestLaneY, isReturning: true},          
+                {x: M_CORRIDOR_LEFT, y: nearestLaneY, isReturning: true},   
+                {x: M_CORRIDOR_LEFT, y: robot.hy, isReturning: true},       
+                {x: robot.hx, y: robot.hy, isReturning: true} 
+            ];
+            robot.wpIndex = 0;
+            robot.isWaiting = false;
+            robot.isQueuing = false;
+            robot.isSlowWater = false;
+            robot.isReturningToStaging = true;
+            robot.navMode = 'NORMAL';
+            robot.reversePoint = null;
+            robot.nextTreeRoutePoints = [];
+            robot.speed = SPEED_TRANSIT_PX; 
+        }
+    }
+
+    // Mencari jalur lajur utama terdekat untuk posisi mundur (atret) ke jalur awal
+    function findNearestInitialLaneY(y) {
+        if (globalLaneYPositions.length === 0) return y;
+        let bestY = globalLaneYPositions[0];
+        let minDiff = Math.abs(y - bestY);
+        for (let ly of globalLaneYPositions) {
+            let d = Math.abs(y - ly);
+            if (d < minDiff) {
+                minDiff = d;
+                bestY = ly;
+            }
+        }
+        return bestY;
+    }
+
+    // Mengecek apakah posisi (px, py) aman dari seluruh batang pohon sawit dan semua ranting aktif
+    function isCellSafeFromAllHazards(px, py, minTreeDist = 17.5, minBranchDist = 23) {
+        if (px < 18 || px > canvas.width - 12 || py < 14 || py > canvas.height - 14) {
+            return false;
+        }
+        for (let tree of allTreePositions) {
+            if (Math.hypot(px - tree.x, py - tree.y) < minTreeDist) {
+                return false;
+            }
+        }
+        for (let b of branchObstacles) {
+            if (!b.cleared) {
+                if (Math.hypot(px - b.x, py - b.y) < minBranchDist) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // Menggeser titik jika terlalu dekat dengan ranting manapun atau pohon sawit
+    function nudgeClearOfHazards(x, y, minTreeDist = 18.5, minBranchDist = 24) {
+        let nx = Math.max(20, Math.min(canvas.width - 12, x));
+        let ny = Math.max(16, Math.min(canvas.height - 16, y));
+
+        for (let iter = 0; iter < 5; iter++) {
+            for (let b of branchObstacles) {
+                if (b.cleared) continue;
+                let dx = nx - b.x;
+                let dy = ny - b.y;
+                let dist = Math.hypot(dx, dy);
+                if (dist < minBranchDist) {
+                    let ang = dist > 0.01 ? Math.atan2(dy, dx) : -Math.PI / 2;
+                    nx = b.x + Math.cos(ang) * minBranchDist;
+                    ny = b.y + Math.sin(ang) * minBranchDist;
+                }
+            }
+            for (let tree of allTreePositions) {
+                let dx = nx - tree.x;
+                let dy = ny - tree.y;
+                let dist = Math.hypot(dx, dy);
+                if (dist < minTreeDist) {
+                    let ang = dist > 0.01 ? Math.atan2(dy, dx) : -Math.PI / 2;
+                    nx = tree.x + Math.cos(ang) * minTreeDist;
+                    ny = tree.y + Math.sin(ang) * minTreeDist;
+                }
+            }
+        }
+        return {
+            x: Math.max(20, Math.min(canvas.width - 12, nx)),
+            y: Math.max(16, Math.min(canvas.height - 16, ny))
+        };
+    }
+
+    // A* Pathfinding di atas grid lahan untuk memastikan jalur baru bebas menabrak pohon maupun ranting (ke-1, ke-2, ke-3, dst)
+    function findSafePathAroundHazards(startX, startY, goalX, goalY) {
+        const step = 14;
+        const cols = Math.ceil(canvas.width / step);
+        const rows = Math.ceil(canvas.height / step);
+
+        const toCol = (x) => Math.max(1, Math.min(cols - 2, Math.round(x / step)));
+        const toRow = (y) => Math.max(1, Math.min(rows - 2, Math.round(y / step)));
+
+        let startC = toCol(startX);
+        let startR = toRow(startY);
+        let goalC = toCol(goalX);
+        let goalR = toRow(goalY);
+
+        const isWalkable = (c, r) => {
+            if (c === startC && r === startR) return true;
+            if (c === goalC && r === goalR) return true;
+            let wx = c * step;
+            let wy = r * step;
+            return isCellSafeFromAllHazards(wx, wy, 17.5, 23);
+        };
+
+        const openSet = [{ c: startC, r: startR, g: 0, f: Math.hypot(goalC - startC, goalR - startR) }];
+        const cameFrom = new Map();
+        const gScore = new Map();
+        const key = (c, r) => `${c},${r}`;
+        gScore.set(key(startC, startR), 0);
+
+        const dirs = [
+            [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+            [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+        ];
+
+        let iterations = 0;
+        const maxIterations = 3500;
+
+        while (openSet.length > 0 && iterations < maxIterations) {
+            iterations++;
+            openSet.sort((a, b) => a.f - b.f);
+            const current = openSet.shift();
+
+            if (Math.hypot(current.c - goalC, current.r - goalR) <= 1.5) {
+                const path = [{ x: goalX, y: goalY }];
+                let currKey = key(current.c, current.r);
+                while (cameFrom.has(currKey)) {
+                    const prev = cameFrom.get(currKey);
+                    path.unshift({ x: prev.c * step, y: prev.r * step });
+                    currKey = key(prev.c, prev.r);
+                }
+                if (path.length > 0) path.shift();
+                return simplifyPath(path);
+            }
+
+            const currKey = key(current.c, current.r);
+            const currG = gScore.get(currKey) ?? Infinity;
+
+            for (let [dc, dr, cost] of dirs) {
+                const nc = current.c + dc;
+                const nr = current.r + dr;
+                if (nc < 1 || nc >= cols - 1 || nr < 1 || nr >= rows - 1) continue;
+                if (!isWalkable(nc, nr)) continue;
+
+                const nKey = key(nc, nr);
+                const tentativeG = currG + cost;
+                if (tentativeG < (gScore.get(nKey) ?? Infinity)) {
+                    cameFrom.set(nKey, current);
+                    gScore.set(nKey, tentativeG);
+                    const h = Math.hypot(goalC - nc, goalR - nr);
+                    if (!openSet.some(n => n.c === nc && n.r === nr)) {
+                        openSet.push({ c: nc, r: nr, g: tentativeG, f: tentativeG + h });
+                    }
+                }
+            }
+        }
+
+        return [nudgeClearOfHazards(goalX, goalY, 18.5, 24)];
+    }
+
+    function simplifyPath(points) {
+        if (points.length <= 2) return points;
+        const simplified = [points[0]];
+        for (let i = 1; i < points.length - 1; i++) {
+            const prev = simplified[simplified.length - 1];
+            const curr = points[i];
+            const next = points[i + 1];
+            const ang1 = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+            const ang2 = Math.atan2(next.y - curr.y, next.x - curr.x);
+            if (Math.abs(ang1 - ang2) > 0.12) {
+                simplified.push(curr);
+            }
+        }
+        simplified.push(points[points.length - 1]);
+        return simplified;
+    }
+
+    // Mengecek ranting di depan vektor arah gerak robot (dipakai berulang di semua fase gerak maju)
+    function detectBranchAhead(robot, dirX, dirY, lookAheadDist = 34) {
+        let closestBranch = null;
+        let closestProj = Infinity;
+
+        for (let branch of branchObstacles) {
+            if (branch.cleared) continue;
+
+            let ox = branch.x - robot.x;
+            let oy = branch.y - robot.y;
+            let forwardProj = ox * dirX + oy * dirY;
+            let perpDist = Math.abs(-ox * dirY + oy * dirX);
+
+            if (forwardProj > 8 && forwardProj <= lookAheadDist && perpDist < (branch.hitRadius || 24)) {
+                if (forwardProj < closestProj) {
+                    closestProj = forwardProj;
+                    closestBranch = branch;
+                }
+            }
+        }
+        return closestBranch;
+    }
+
+    // Menyusun titik mundur (atret) kembali ke jalur awal lalu rute baru A* tanpa menabrak ranting/pohon
+    function planReverseAndSafeRoute(robot, branch, isReturning) {
+        let currentTarget = (robot.navMode === 'NEXT_TREE_ROUTE' && robot.nextTreeRoutePoints[robot.nextTreeIdx])
+            ? robot.nextTreeRoutePoints[robot.nextTreeIdx]
+            : robot.waypoints[robot.wpIndex];
+
+        let moveVecX = currentTarget ? (currentTarget.x - robot.x) : 1;
+        let moveVecY = currentTarget ? (currentTarget.y - robot.y) : 0;
+        let moveLen = Math.hypot(moveVecX, moveVecY) || 1;
+        let ux = moveVecX / moveLen;
+        let uy = moveVecY / moveLen;
+
+        // 1. Mundur (atret) ke jalur awal di belakang posisi ranting
+        let laneY = findNearestInitialLaneY(robot.y);
+        let backX = robot.x - ux * 26;
+        let backY = Math.abs(uy) > 0.55 ? (robot.y - uy * 24) : laneY;
+        let reversePt = nudgeClearOfHazards(backX, backY, 18.5, 25);
+
+        if (isReturning) {
+            let safeReturnPath = findSafePathAroundHazards(reversePt.x, reversePt.y, robot.hx, robot.hy);
+            return {
+                reversePoint: reversePt,
+                nextRoutePoints: safeReturnPath,
+                resumeIndex: Math.max(0, robot.waypoints.length - 1)
+            };
+        }
+
+        let dirX = Math.sign(moveVecX) || 1;
+
+        // 2. Cari titik aman di depan ranting pada lajur pemupukan atau waypoint berikutnya agar misi pemupukan tetap berlanjut
+        let skipIdx = robot.wpIndex;
+        let resumeGoal = null;
+
+        let currentWp = robot.waypoints[robot.wpIndex];
+        if (currentWp && Math.abs(currentWp.y - laneY) <= 10) {
+            let candidateAheadX = branch.x + dirX * 36;
+            let minBoundX = Math.min(robot.x, currentWp.x);
+            let maxBoundX = Math.max(robot.x, currentWp.x);
+            if (candidateAheadX > minBoundX + 10 && candidateAheadX < maxBoundX - 10) {
+                resumeGoal = nudgeClearOfHazards(candidateAheadX, laneY, 18.5, 25);
+            }
+        }
+
+        if (!resumeGoal) {
+            while (skipIdx < robot.waypoints.length - 1) {
+                let wp = robot.waypoints[skipIdx];
+                let safeFromAllBranches = branchObstacles.every(b => b.cleared || Math.hypot(wp.x - b.x, wp.y - b.y) >= 32);
+                let safeFromTrees = allTreePositions.every(t => Math.hypot(wp.x - t.x, wp.y - t.y) >= 16.5);
+                let movedPast = Math.hypot(wp.x - branch.x, wp.y - branch.y) >= 34 &&
+                    ((dirX > 0 && wp.x >= branch.x + 22) || (dirX < 0 && wp.x <= branch.x - 22) || Math.abs(wp.y - branch.y) >= 32);
+                if (safeFromAllBranches && safeFromTrees && movedPast) {
+                    break;
+                }
+                skipIdx++;
+            }
+            resumeGoal = robot.waypoints[skipIdx] || { x: robot.hx, y: robot.hy };
+        }
+
+        let safeNextPath = findSafePathAroundHazards(reversePt.x, reversePt.y, resumeGoal.x, resumeGoal.y);
+
+        return {
+            reversePoint: reversePt,
+            nextRoutePoints: safeNextPath,
+            resumeIndex: skipIdx
+        };
+    }
+
+    function endSim() {
+        currentState = 'IDLE';
+        activeRobots = []; 
+        branchObstacles = [];
+        waterPuddles = [];
+        
+        updateRobotConfigUI(); 
+        updateControlButtonsUI();
+    }
+
+    function drawPalmTree(x, y, radius) {
+        if (imgLoaded && palmCanvas) {
+            ctx.save();
+            ctx.translate(x, y);
+            const targetSize = radius * 2.8; 
+            ctx.drawImage(palmCanvas, -targetSize / 2, -targetSize / 2, targetSize, targetSize);
+            ctx.restore();
+        } else {
+            ctx.save();
+            ctx.translate(x, y);
+            const fronds = 8; 
+            for (let i = 0; i < fronds; i++) {
+                ctx.rotate((Math.PI * 2) / fronds);
+                ctx.strokeStyle = '#2d6a4f';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(radius*0.5, radius*0.3, radius, 0); ctx.stroke();
+            }
+            ctx.fillStyle = '#1b4332';
+            ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    // Ikon ranting pohon alami
+    function drawBranchObstacle(branch) {
+        if (branch.cleared) return;
+        ctx.save();
+        ctx.translate(branch.x, branch.y);
+        ctx.rotate(branch.angle || 0);
+
+        ctx.strokeStyle = '#5c3a21';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(-13, 2);
+        ctx.quadraticCurveTo(-2, -1, 12, -3);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-9, -6);
+
+        ctx.moveTo(2, -1);
+        ctx.lineTo(7, -7);
+
+        ctx.moveTo(6, -2);
+        ctx.lineTo(10, 4);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    // Ikon genangan air
+    function drawWaterPuddle(puddle) {
+        ctx.save();
+        ctx.translate(puddle.x, puddle.y);
+
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.55)';
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, puddle.radiusX, puddle.radiusY, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
+        ctx.lineWidth = 1.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.quadraticCurveTo(-2, -5, 4, -2);
+        ctx.moveTo(-3, 3);
+        ctx.quadraticCurveTo(3, 1, 9, 3);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    function drawGridAndAssets() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, gridStartX, canvas.height);
+        
+        for(let i=0; i<6; i++) {
+            let sY = 45 + (i * 75);
+            ctx.fillStyle = '#e0e0e0';
+            ctx.fillRect(5, sY - 22, 48, 44);
+        }
+        
+        ctx.strokeStyle = 'rgba(0, 180, 216, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gridStartX, 0); ctx.lineTo(gridStartX, canvas.height); ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(gridStartX + pWidth, 0); ctx.lineTo(gridStartX + pWidth, canvas.height); ctx.stroke();
+
+        for (let i = 1; i < 3; i++) {
+            ctx.beginPath(); ctx.moveTo(gridStartX, i * pHeight); ctx.lineTo(canvas.width, i * pHeight); ctx.stroke();
+        }
+
+        globalTreeYPositions.forEach((finalY, rowIndex) => {
+            let shiftX = (rowIndex % 2 === 1) ? ROW_SHIFT : 0;
+
+            let xLeftStart = gridStartX + 20;
+            let xLeftEnd = M_CORRIDOR_CENTER - 20;
+            for (let x = xLeftStart - HORIZONTAL_SPACING; x < xLeftEnd + HORIZONTAL_SPACING; x += HORIZONTAL_SPACING) {
+                let finalX = x + shiftX;
+                if (finalX >= xLeftStart && finalX <= xLeftEnd) drawPalmTree(finalX, finalY, 9);
+            }
+
+            let xRightStart = M_CORRIDOR_CENTER + 20;
+            let xRightEnd = canvas.width - 20;
+            for (let x = xRightStart - HORIZONTAL_SPACING; x < xRightEnd + HORIZONTAL_SPACING; x += HORIZONTAL_SPACING) {
+                let finalX = x + shiftX;
+                if (finalX >= xRightStart && finalX <= xRightEnd) drawPalmTree(finalX, finalY, 9);
+            }
+        });
+
+        waterPuddles.forEach(w => drawWaterPuddle(w));
+        branchObstacles.forEach(b => drawBranchObstacle(b));
+
+        ctx.fillStyle = '#005f73';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        for (let p = 1; p <= 6; p++) {
+            let r = plotMapping[p].r; let c = plotMapping[p].c;
+            ctx.fillText(`PETAK 0${p}`, gridStartX + (c * pWidth) + (pWidth / 2), (r * pHeight) + 22);
+        }
+    }
+
+    // Interaksi klik pada kanvas untuk menyingkirkan ranting pohon secara manual
+    canvas.addEventListener('click', function(event) {
+        if (currentState !== 'RUNNING' && currentState !== 'RTH') return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clickX = (event.clientX - rect.left) * scaleX;
+        const clickY = (event.clientY - rect.top) * scaleY;
+
+        branchObstacles.forEach(branch => {
+            if (!branch.cleared) {
+                let dist = Math.hypot(clickX - branch.x, clickY - branch.y);
+                if (dist <= branch.radius + 10) {
+                    branch.cleared = true;
+                }
+            }
+        });
+    });
+
+    function drawFarmryRobotIcon(x, y, angle, accentColor) {
+        ctx.save();
+        ctx.translate(x, y); 
+        ctx.rotate(angle); 
+        ctx.scale(0.48, 0.48); 
+        
+        ctx.fillStyle = '#1e222b'; 
+        ctx.fillRect(-18, -18, 36, 36);
+        
+        ctx.strokeStyle = '#6e7a8a'; 
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-18, -18, 36, 36);
+        
+        ctx.fillStyle = '#0f1115';
+        ctx.fillRect(-22, -14, 4, 28);
+        ctx.fillRect(18, -14, 4, 28);
+        
+        ctx.fillStyle = accentColor; 
+        ctx.beginPath(); 
+        ctx.arc(0, -4, 5, 0, Math.PI * 2); 
+        ctx.fill();
+        
+        ctx.fillStyle = accentColor;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); 
+        ctx.arc(0, -4, 9, 0, Math.PI * 2); 
+        ctx.fill();
+        
+        ctx.restore();
+    }
+
+    function drawRobotTrails() {
+        activeRobots.forEach(robot => {
+            if (robot.pathHistory && robot.pathHistory.length > 1) {
+                ctx.save();
+                ctx.beginPath();
+                
+                ctx.setLineDash([8, 6]); 
+                ctx.strokeStyle = robot.color; 
+                ctx.globalAlpha = 0.8;        
+                ctx.lineWidth = 3;             
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.moveTo(robot.pathHistory[0].x, robot.pathHistory[0].y);
+                for (let i = 1; i < robot.pathHistory.length; i++) {
+                    ctx.lineTo(robot.pathHistory[i].x, robot.pathHistory[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        });
+    }
+
+    // Gaya tolak fisik lembut agar badan robot tidak pernah menyentuh batang pohon maupun ranting
+    function applySoftHazardRepulsion(robot, moveAng) {
+        let vx = Math.cos(moveAng);
+        let vy = Math.sin(moveAng);
+
+        for (let tree of allTreePositions) {
+            let tdx = robot.x - tree.x;
+            let tdy = robot.y - tree.y;
+            let tDist = Math.hypot(tdx, tdy);
+            if (tDist > 0 && tDist < 19) {
+                let weight = (19 - tDist) / 19;
+                vx += (tdx / tDist) * weight * 1.4;
+                vy += (tdy / tDist) * weight * 1.4;
+            }
+        }
+
+        for (let b of branchObstacles) {
+            if (b.cleared) continue;
+            let bdx = robot.x - b.x;
+            let bdy = robot.y - b.y;
+            let bDist = Math.hypot(bdx, bdy);
+            if (bDist > 0 && bDist < 24) {
+                let weight = (24 - bDist) / 24;
+                vx += (bdx / bDist) * weight * 1.8;
+                vy += (bdy / bDist) * weight * 1.8;
+            }
+        }
+
+        return Math.atan2(vy, vx);
+    }
+
+    function recordCoveragePoint(robot, isReturningNow) {
+        if (!isReturningNow && robot.x >= robot.minWorkX && robot.x <= robot.maxWorkX) {
+            let lastPoint = robot.pathHistory[robot.pathHistory.length - 1];
+            if (!lastPoint || Math.hypot(robot.x - lastPoint.x, robot.y - lastPoint.y) > 4) {
+                robot.pathHistory.push({ x: robot.x, y: robot.y });
+            }
+        }
+    }
+
+    function updateRobotsPhysics(realDeltaTime) {
+        if (currentState === 'RUNNING' || currentState === 'RTH') {
+            let simDeltaTime = realDeltaTime * TIME_FACTOR; 
+
+            activeRobots.forEach((robot, index) => {
+                robot.isWaiting = false; 
+                robot.isQueuing = false;
+
+                // Genangan air hanya memperlambat laju robot
+                let waterFactor = getWaterPuddleSlowFactor(robot.x, robot.y);
+                robot.isSlowWater = (waterFactor < 1.0);
+
+                if (robot.wpIndex < robot.waypoints.length) {
+                    let currentWp = robot.waypoints[robot.wpIndex];
+                    let isReturningNow = (currentState === 'RTH') || robot.isLowBatteryRTL || !!(currentWp && currentWp.isReturning);
+
+                    // --- FASE 1: BERHENTI SEJENAK SAAT SUDAH DI DEPAN RANTING ---
+                    if (robot.navMode === 'STOP_BRANCH') {
+                        robot.stopTimer -= simDeltaTime;
+                        robot.durationSeconds += simDeltaTime;
+
+                        if (robot.stopTimer <= 0 && robot.activeBranch) {
+                            let plan = planReverseAndSafeRoute(robot, robot.activeBranch, isReturningNow);
+                            robot.reversePoint = plan.reversePoint;
+                            robot.nextTreeRoutePoints = plan.nextRoutePoints;
+                            robot.nextTreeIdx = 0;
+                            robot.resumeWpIndex = plan.resumeIndex;
+                            robot.navMode = 'REVERSE_TO_LANE';
+                        }
+                        return;
+                    }
+
+                    // --- FASE 2: MUNDUR (ATRET) KEMBALI KE JALUR AWAL ---
+                    if (robot.navMode === 'REVERSE_TO_LANE') {
+                        let revTarget = robot.reversePoint;
+                        if (!revTarget) {
+                            robot.navMode = (robot.nextTreeRoutePoints.length > 0) ? 'NEXT_TREE_ROUTE' : 'NORMAL';
+                            if (robot.navMode === 'NORMAL') {
+                                robot.wpIndex = Math.max(robot.wpIndex, robot.resumeWpIndex);
+                                robot.activeBranch = null;
+                            }
+                            return;
+                        }
+
+                        let stepBack = (robot.speed * 0.75 * waterFactor) * simDeltaTime;
+                        let dx = revTarget.x - robot.x;
+                        let dy = revTarget.y - robot.y;
+                        let dist = Math.hypot(dx, dy);
+                        let prevX = robot.x;
+                        let prevY = robot.y;
+
+                        robot.durationSeconds += simDeltaTime;
+                        if (dist <= stepBack) {
+                            robot.x = revTarget.x;
+                            robot.y = revTarget.y;
+                            robot.reversePoint = null;
+                            if (robot.nextTreeRoutePoints.length > 0) {
+                                robot.navMode = 'NEXT_TREE_ROUTE';
+                            } else {
+                                robot.wpIndex = Math.max(robot.wpIndex, robot.resumeWpIndex);
+                                robot.navMode = 'NORMAL';
+                                robot.activeBranch = null;
+                            }
+                        } else {
+                            let moveAng = applySoftHazardRepulsion(robot, Math.atan2(dy, dx));
+                            robot.x += Math.cos(moveAng) * stepBack;
+                            robot.y += Math.sin(moveAng) * stepBack;
+                            robot.currentAngle = moveAng - Math.PI / 2;
+                        }
+
+                        robot.traveledDistanceMeters += Math.hypot(robot.x - prevX, robot.y - prevY) * METERS_PER_PIXEL;
+                        recordCoveragePoint(robot, isReturningNow);
+                        return;
+                    }
+
+                    // --- FASE 3: MELANJUTKAN DI JALUR BARU YANG AMAN DARI POHON & RANTING ---
+                    if (robot.navMode === 'NEXT_TREE_ROUTE') {
+                        let nTarget = robot.nextTreeRoutePoints[robot.nextTreeIdx];
+                        if (!nTarget) {
+                            robot.wpIndex = Math.max(robot.wpIndex, robot.resumeWpIndex);
+                            robot.navMode = 'NORMAL';
+                            robot.activeBranch = null;
+                            return;
+                        }
+
+                        let dx = nTarget.x - robot.x;
+                        let dy = nTarget.y - robot.y;
+                        let dist = Math.hypot(dx, dy) || 1;
+                        let dirX = dx / dist;
+                        let dirY = dy / dist;
+
+                        // Sensor ranting tetap aktif berulang meski sedang berada di rute alternatif
+                        let newlyDetectedBranch = detectBranchAhead(robot, dirX, dirY, 32);
+                        if (newlyDetectedBranch) {
+                            robot.activeBranch = newlyDetectedBranch;
+                            robot.navMode = 'STOP_BRANCH';
+                            robot.stopTimer = 10;
+                            return;
+                        }
+
+                        let stepMove = (robot.speed * waterFactor) * simDeltaTime;
+                        let moveAng = applySoftHazardRepulsion(robot, Math.atan2(dy, dx));
+                        let prevX = robot.x;
+                        let prevY = robot.y;
+
+                        robot.durationSeconds += simDeltaTime;
+                        if (dist <= stepMove) {
+                            robot.x = nTarget.x;
+                            robot.y = nTarget.y;
+                            robot.nextTreeIdx++;
+                            if (robot.nextTreeIdx >= robot.nextTreeRoutePoints.length) {
+                                if (isReturningNow) {
+                                    robot.wpIndex = robot.waypoints.length;
+                                } else {
+                                    robot.wpIndex = Math.max(robot.wpIndex, robot.resumeWpIndex);
+                                }
+                                robot.navMode = 'NORMAL';
+                                robot.activeBranch = null;
+                                robot.nextTreeRoutePoints = [];
+                            }
+                        } else {
+                            robot.x += Math.cos(moveAng) * stepMove;
+                            robot.y += Math.sin(moveAng) * stepMove;
+                            robot.currentAngle = moveAng - Math.PI / 2;
+                        }
+
+                        robot.traveledDistanceMeters += Math.hypot(robot.x - prevX, robot.y - prevY) * METERS_PER_PIXEL;
+                        recordCoveragePoint(robot, isReturningNow);
+                        return;
+                    }
+
+                    // --- FASE 0: SENSOR RANTING BERULANG SAAT MISI PEMUPUKAN MAUPUN KEMBALI KE STAGING ---
+                    let target = robot.waypoints[robot.wpIndex];
+                    let distToTarget = Math.hypot(target.x - robot.x, target.y - robot.y) || 1;
+                    let dirX = (target.x - robot.x) / distToTarget;
+                    let dirY = (target.y - robot.y) / distToTarget;
+
+                    let detectedBranch = detectBranchAhead(robot, dirX, dirY, 34);
+                    if (detectedBranch) {
+                        robot.activeBranch = detectedBranch;
+                        robot.navMode = 'STOP_BRANCH';
+                        robot.stopTimer = 10;
+                        return;
+                    }
+                    
+                    let currentDrain = (robot.speed === SPEED_MOWING_PX) ? BATT_DRAIN_MOWING : BATT_DRAIN_TRANSIT;
+                    if (robot.isSlowWater) currentDrain *= 1.25;
+                    if (robot.battery > 0) {
+                        robot.battery -= currentDrain * simDeltaTime;
+                    }
+
+                    if (robot.battery <= 20.0 && !robot.isLowBatteryRTL) {
+                        robot.isLowBatteryRTL = true;
+                        console.warn(`[GCS FAILSAFE] ${robot.id} Baterai Kritis (${robot.battery.toFixed(1)}%). Force RTL ke Staging!`);
+                        triggerRobotRTL(robot);
+                    }
+
+                    robot.durationSeconds += simDeltaTime;
+
+                    let dist = Math.hypot(target.x - robot.x, target.y - robot.y);
+                    let dynamicSpeedVal = robot.speed * waterFactor;
+                    let currentSpeed = dynamicSpeedVal * simDeltaTime; 
+                    
+                    const STOP_DISTANCE = 42;  
+                    const QUEUE_DISTANCE = 120; 
+
+                    for (let j = 0; j < activeRobots.length; j++) {
+                        if (index === j) continue;
+                        let other = activeRobots[j];
+                        
+                        if (other.wpIndex < other.waypoints.length) {
+                            let distToOther = Math.hypot(other.x - robot.x, other.y - robot.y);
+                            
+                            let vx = target.x - robot.x;
+                            let vy = target.y - robot.y;
+                            let vox = other.x - robot.x;
+                            let voy = other.y - robot.y;
+                            let dotProduct = (vx * vox + vy * voy);
+
+                            if (index > j && dotProduct > 0) {
+                                if (distToOther < QUEUE_DISTANCE) {
+                                    robot.isQueuing = true;
+                                    
+                                    if (distToOther <= STOP_DISTANCE) {
+                                        currentSpeed = 0;
+                                        robot.isWaiting = true;
+                                        break; 
+                                    } else {
+                                        let factor = (distToOther - STOP_DISTANCE) / (QUEUE_DISTANCE - STOP_DISTANCE);
+                                        currentSpeed = Math.min(currentSpeed, (dynamicSpeedVal * simDeltaTime) * factor);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (currentSpeed > 0) {
+                        let prevX = robot.x;
+                        let prevY = robot.y;
+
+                        if (dist <= currentSpeed) { 
+                            robot.x = target.x;
+                            robot.y = target.y;
+                            robot.wpIndex++; 
+                        } else {
+                            let moveAng = Math.atan2(target.y - robot.y, target.x - robot.x);
+                            robot.x += Math.cos(moveAng) * currentSpeed;
+                            robot.y += Math.sin(moveAng) * currentSpeed;
+                            robot.currentAngle = moveAng - Math.PI / 2;
+                        }
+
+                        robot.traveledDistanceMeters += Math.hypot(robot.x - prevX, robot.y - prevY) * METERS_PER_PIXEL;
+
+                        // --- LOGIKA MEREKAM JEJAK COVERAGE MAP ---
+                        recordCoveragePoint(robot, isReturningNow);
+                    }
+                }
+            });
+            
+            let allDone = activeRobots.every(r => r.wpIndex >= r.waypoints.length);
+            if(allDone && activeRobots.length > 0 && currentState !== 'IDLE') {
+                currentState = 'ENDED';
+                updateControlButtonsUI();
+            }
+        }
+    }
+
+    function drawSimulationEntities() {
+        if (currentState === 'IDLE') {
+            const count = parseInt(robotCountInput.value) || 0;
+            for (let i = 0; i < count; i++) { 
+                drawFarmryRobotIcon(24, 45 + (i * 75), 0, robotProfiles[i].color + "40"); 
+            }
+        } else {
+            activeRobots.forEach(robot => {
+                drawFarmryRobotIcon(robot.x, robot.y, robot.currentAngle, robot.color);
+            });
+        }
+    }
+
+    function mainRenderLoop(now) {
+        if (!lastTimeStamp) lastTimeStamp = now;
+        let realDeltaTime = (now - lastTimeStamp) / 1000; 
+        lastTimeStamp = now;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        drawGridAndAssets();
+        updateRobotsPhysics(realDeltaTime);
+        
+        if (currentState !== 'IDLE') {
+            drawRobotTrails();
+        }
+
+        drawSimulationEntities();
+        
+        if(activeRobots.length > 0) liveUpdateTelemetryDOM();
+        animationId = requestAnimationFrame(mainRenderLoop);
+    }
+
+    updateRobotConfigUI(); 
+    updateControlButtonsUI();
+    requestAnimationFrame(mainRenderLoop);
+</script>
+</body>
+</html>
